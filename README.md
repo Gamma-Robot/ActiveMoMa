@@ -46,19 +46,12 @@ This repository contains the agent, task configurations, and scripts for distill
 Astribot S1 deployment. The ActiveMoMa model and dataset are available separately on Hugging Face.
 [ActiveMoMa-8B](https://huggingface.co/GammaRobotics/ActiveMoMa) · [ActiveMoMa-Data](https://huggingface.co/datasets/GammaRobotics/ActiveMoMa-Data)
 
-### Release TODO
-
-- [ ] Enable the code, model, and dataset buttons on the project website.
-- [ ] Document how to populate the H100 installer's cache from upstream packages and verify the Quick Start
-  on a fresh GPU machine.
-
 ---
 
 ## 📋 Table of Contents
 
 - [🏠 Overview](#-overview)
 - [📖 News](#-news)
-- [Release TODO](#release-todo)
 - [📚 Installation](#-installation)
 - [🤗 Downloads](#-downloads)
 - [📁 Layout](#-layout)
