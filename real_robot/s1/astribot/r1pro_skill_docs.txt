@@ -1,0 +1,131 @@
+
+go_to(room: 'str') -> 'tuple[float, float, float]'
+  Doc:
+    Drive into a room of the house, to the free spot nearest its centre, using the house's room map.
+    
+    Args:
+        room: The room, e.g. "kitchen", "living room" or "childs_room_0".
+    
+    Returns:
+        pose: (x, y, yaw) the base was sent to.
+    
+    Raises:
+        SkillFailure: no such room, no free spot in it can be reached, or the base stopped outside it.
+
+search(object_name: 'str', room: 'str', other_than: 'list | None' = None) -> 'np.ndarray'
+  Doc:
+    Search a room for an object: drive to a few spread-out spots in it, looking around at each, until the
+    object is in view, and return its position. For objects too far away for find(): somewhere in a large
+    room or the garden.
+    
+    Args:
+        object_name: Short description of the object, e.g. "wicker basket".
+        room: The room to search, e.g. "garden" or "living room".
+        other_than: Optional position [x, y], or list of positions, of objects of this name already found
+            that are not the wanted one (from earlier reports): the objects there are passed over (detections
+            within 1 m for large furniture, within 0.15 m for small objects, so a neighbour on the same table
+            is still found), so another object of the same name is found.
+    
+    Returns:
+        position: (3,) world XYZ of the object in metres. The report also gives the size of the part in view,
+        which tells a look-alike of another size apart.
+    
+    Raises:
+        SkillFailure: no such room, or the object was not seen from any of the spots.
+
+find(object_name: 'str', other_than: 'list | None' = None) -> 'np.ndarray'
+  Doc:
+    Look ahead (lowering the view in steps), then turn on the spot, until the object is in view, and return
+    its position. Small objects are found only within a few metres: drive into their room first, or search it.
+    
+    Args:
+        object_name: Short description of the object, e.g. "blue can of soda".
+        other_than: Optional position [x, y], or list of positions, of objects of this name already found
+            that are not the wanted one (from earlier reports): the objects there are passed over (detections
+            within 1 m for large furniture, within 0.15 m for small objects, so a neighbour on the same table
+            is still found), so another object of the same name is found.
+    
+    Returns:
+        position: (3,) world XYZ of the object in metres. The report also gives the size of the part in view,
+        which tells a look-alike of another size apart.
+    
+    Raises:
+        SkillFailure: the object was not seen during a full turn, or its position could not be estimated.
+
+approach(object_name: 'str', distance: 'float' = 0.65, angle: 'float' = 0.0, support: 'str | None' = None, standoff: 'float' = 0.3, shift: 'float' = 0.0) -> 'tuple[float, float, float]'
+  Doc:
+    Drive to a pre-grasp stance facing the object, then re-centre it in view.
+    
+    Object on the floor (support=None): stop `distance` m from it, on the line from the object
+    towards the robot rotated by `angle` degrees (positive = counter-clockwise). Object on a support
+    (support="table"): stop `standoff` m out from the support edge nearest the object, slid `shift` m
+    along that edge. Too close and the object leaves the camera view; too far and the arm cannot reach.
+    
+    Args:
+        object_name: Object to grasp next; it must be in view (call find first).
+        distance: Floor objects: metres between stance and object, typically 0.5-0.9.
+        angle: Floor objects: approach direction offset in degrees, typically -60 to 60.
+        support: Name of the surface the object stands on, or None for the floor.
+        standoff: Supported objects: metres out from the support edge, typically 0.2-0.5.
+        shift: Supported objects: metres along the edge from the point nearest the object.
+    
+    Returns:
+        stance: (x, y, yaw) the base was sent to.
+    
+    Raises:
+        SkillFailure: the base could not get there, or afterwards the object is out of view or reach.
+
+pick(object_name: 'str', grasp: 'int | None' = None) -> 'int'
+  Doc:
+    Grasp the object with the left arm and lift it.
+    
+    Args:
+        object_name: Object to pick; it should be centred in view and within reach (call approach first).
+        grasp: Grasp candidate to use: 0 = top-down grasp over the middle of the object's top, 1 = top-down
+            grasp at the point GraspNet chose. When GraspNet finds nothing, only candidate 0 exists. None tries
+            them in order.
+    
+    Returns:
+        index: The grasp candidate that is holding the object.
+    
+    Raises:
+        SkillFailure: the gripper already holds an object, no grasp candidate was found, or none of the
+            tried candidates holds the object. Place or explicitly release a held object before picking again.
+
+place(target_name: 'str', height: 'float' = 0.1, top: 'float | None' = None, beyond: 'float' = 0.0, sideways: 'float' = 0.0) -> 'None'
+  Doc:
+    Put the held object into or onto the target: hold it over the target with its bottom `height` m above
+    the surface, open the gripper, then raise the arm.
+    
+    A report of "placement unconfirmed" means release happened but vision cannot establish where the object
+    landed. The gripper is empty; inspect the scene before counting it as placed or trying to pick it up again.
+    This is uncertainty, not evidence that it landed inside or outside the target.
+    
+    Args:
+        target_name: Container or furniture to put the object in or on, e.g. "trash can"; it must be in view
+            and within reach (call approach on it first).
+        height: Gap between the object's bottom and the surface at release, typically 0.03-0.3 m. Too low and
+            the object catches on the rim; too high and it can bounce out. Negative lowers the object below the
+            rim of an open container before letting go.
+        top: Height of the surface above the floor in metres, e.g. the seat of a bench or a shelf; by default
+            the highest part of the target in view (the rim of a container, the top of a table).
+        beyond: Release this many metres past the middle of the target's visible part, away from the robot;
+            negative is nearer the robot. The camera sees only the near side of deep furniture.
+        sideways: Release this many metres to the robot's right of the middle of the target (negative: to its
+            left), e.g. to set several objects side by side on a long shelf.
+    
+    Raises:
+        SkillFailure: nothing is held, the target is not seen, the arm cannot get over it, the object is
+            still held after opening the gripper, or it is seen beside the target afterwards (bounced off or
+            fell; the error says where it lies).
+
+release() -> 'None'
+  Doc:
+    Open the left gripper.
+
+done(summary: 'str' = '') -> 'None'
+  Doc:
+    Declare the task finished. Call only after the program has checked the goal, e.g. pick() returned.
+    
+    Args:
+        summary: One line on what was achieved.

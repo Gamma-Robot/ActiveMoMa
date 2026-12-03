@@ -1,0 +1,129 @@
+[project]
+name = "activemoma"
+version = "0.1.0"
+description = "ActiveMoMa: Distilling Verified Active Recovery for Efficient Agentic Mobile Manipulation."
+readme = "README.md"
+requires-python = ">=3.10, <3.13"
+license = { text = "MIT" }
+authors = [
+  { name = "ActiveMoMa Authors" }
+]
+keywords = ["robotics", "mobile-manipulation", "vision-language-models", "agents", "distillation"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+
+dependencies = [
+  "gymnasium>=0.29",
+  "numpy>=1.26",
+  "torch>=2.8",
+  "torchvision>=0.23",
+  "tyro>=0.8.5",
+  "pydantic>=2.7",
+  "rich>=13.7",
+  "scipy>=1.12",
+  "matplotlib>=3.10",
+  "imageio[ffmpeg]",
+  "requests",
+  "tqdm",
+  "h5py",
+  "einops",
+  "decord",
+  "pycocotools",
+  "pyyaml",
+  "omegaconf",
+  "open3d",
+  "pyroki @ git+https://github.com/chungmin99/pyroki.git",
+  "robot_descriptions>=1.16.0",
+  "yourdfpy>=0.0.56",
+  "viser>=0.2.0",
+  "trimesh>=4.4.0",
+  "imageio[ffmpeg]>=0.6.0",
+  "sam3",
+  "msgpack_numpy",
+  "ray==2.48.0",
+  "mediapy>=1.2.5",
+  "uvicorn",
+  "fastapi",
+  "transformers",
+  "openai",
+  "pyrender",
+  "opencv-python-headless",
+  "pillow>=10",
+  "cloudpickle",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-timeout>=2.3",
+  "ruff",
+  "mypy>=1.10",
+  "pillow>=10",
+  "requests>=2.32",
+]
+
+contactgraspnet = [
+  "contact_graspnet_pytorch",
+  "pyrender",
+  "opencv-python-headless",
+]
+
+[tool.uv.sources]
+contact_graspnet_pytorch = { path = "activemoma/third_party/contact_graspnet_pytorch", editable = true }
+sam3 = { path = "activemoma/third_party/sam3", editable = true}
+
+[tool.uv]
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'"
+]
+override-dependencies = [
+    "transformers<5.0",
+    "PyOpenGL==3.1.6",
+    "PyOpenGL-accelerate==3.1.6",
+    "numpy==1.26.4",
+    "opencv-python-headless<4.13",
+    "opencv-python ; sys_platform == 'never'",
+    "jax<0.4.30",
+    "jaxlib<0.4.30"
+]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["activemoma*"]
+exclude = ["tests*", "configs*"]
+
+[tool.uv.extra-build-dependencies]
+egl-probe = ["cmake<3.27"]
+pointnet2 = ["torch"]
+knn = ["torch"]
+flash-attn = ["torch"]
+contact-graspnet-pytorch = ["numpy"]
+
+[tool.uv.workspace]
+exclude = [
+    "activemoma/third_party/b1k",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM"]
+ignore = ["N803", "UP047", "N806", "F401", "E501"]
+force-exclude = true
+extend-exclude = [
+  "activemoma/third_party/**",
+  "third_party/**",
+  "tests/**",
+  "scripts/**",
+  "outputs/**",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"activemoma/third_party/**" = ["ALL"]

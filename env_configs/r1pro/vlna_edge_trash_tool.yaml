@@ -1,0 +1,46 @@
+# Tool-call variant of vlna_edge_trash.yaml (REAL-style replies, activemoma/utils/tool_calls.py): one skill call per reply as
+# <tool_call>{...}</tool_call> after a progress note and a thought; the model is asked again after every call.
+# Same skills, instances and success check.
+env:
+  _target_: activemoma.envs.tasks.r1pro.r1pro_vlna_edge.R1ProTrashEdgeToolEnv
+  cfg:
+    _target_: activemoma.envs.tasks.base.CodeExecEnvConfig
+    low_level: r1pro_b1k_low_level
+    privileged: false
+    apis:
+      - R1ProSkillApi
+    multi_turn_prompt: |
+      Output of the last call:
+      ```
+      {console_stdout}
+      ```
+      Error:
+      ```
+      {console_stderr}
+      ```
+api_servers:
+  - _target_: activemoma.serving.launch_sam3_server.main
+    device: cuda
+    port: 8114
+    host: 127.0.0.1
+  - _target_: activemoma.serving.launch_contact_graspnet_server.main
+    device: cuda
+    port: 8115
+    host: 127.0.0.1
+record_video: true
+output_dir: ./outputs/vlna_edge/trash_tool
+use_visual_feedback: true
+chat_history: true  # feedback is a new user turn; the programs are already in the conversation
+# The policy's budget: its calls (max_code_blocks, or the multi-turn limit) and trial_step_limit simulation steps,
+# 30000 (~17 min of robot time) for each object it has to move, about twice the longest trial that succeeded.
+# Running out of either ends the trial as failed, and it is not run again. The wall-clock limit only
+# guards against the infrastructure (a stalled model server, an overloaded machine), so it is generous, and a trial
+# stopped by it is run once more.
+trial_step_limit: 30000
+trial_timeout_s: 7200
+trial_attempts: 2
+trials: 25
+resume_idx: 1
+num_workers: 1
+reply_format: tool_call
+max_code_blocks: 20  # every tool call is a code block

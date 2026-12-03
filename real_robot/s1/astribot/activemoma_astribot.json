@@ -1,0 +1,233 @@
+{
+  "port": 9000,
+  "arm": "left",
+  "workspace_min": [
+    0.15,
+    -0.2,
+    0.74
+  ],
+  "workspace_max": [
+    0.8,
+    0.6,
+    1.4
+  ],
+  "gripper_min_z": 0.75,
+  "gripper_min_z_floor": 0.71,
+  "gripper_min_z_source": "gripper_min_z is the floor for every move; a pose command may carry its own min_z (the backend's: the surface under the object it picks plus 1 cm), never below gripper_min_z_floor (about this table's top, 0.71-0.72 m); a move going no lower than the arm already is passes (arm_kinematics.gripper_floor)",
+  "move_timeout_s": 30,
+  "wrist_camera": {
+    "enabled": false,
+    "name": "left_wrist_rgbd",
+    "source": "frames of the wrist camera on the arm in use; with enabled, the robot side (astribot_client.py) sends them besides the head camera's and place looks with it at where it let go, which the hand over the target hides from the head camera. Off: the student was trained without a wrist camera; the policy never sees these frames either way"
+  },
+  "live": {
+    "source": "robot side --live (sdk_arm.py): speed limits; the lag behind the command is the SDK's filter and grows in proportion to the speed (peak speed -> largest lag: joints 0.3 rad/s -> 0.13 rad, base 0.15 m/s -> 0.09 m, base turns 0.3 rad/s -> 0.13 rad; about 0.45 s x speed, 0.6 s x speed for the base's translation; command gaps at most 11 ms), so the tracking limits are the lag expected at these speeds plus a margin of 0.05-0.08 (at arm joints 0.5 rad/s the base fell 0.10 m behind a third of the way into a 1.44 m leg, the shoulder joint 0.20 rad behind halfway through a joint move, and each locked all motion); max_move_s + settle_s must stay below move_timeout_s; head_joints = head pose of the first camera samples (head camera 58.6 deg below horizontal), used only when pretask is null",
+    "head_joints": [
+      0.0,
+      0.81
+    ],
+    "head_s": 3.0,
+    "head_range_source": "the head command (find and search look left and right when the object is not in view, approach turns the head towards a remembered object out of view): [pan, tilt] within head_range, well inside the vendor's head limits (S1 V1.1 body parameter guide: pan -1.6..1.6, tilt -1.0..1.0 rad; the SDK model allows pan +-1.57, tilt +-1.22); pan is left positive (astribot_head_joint_1 about the torso end's z axis, which is vertical in the pretask posture); peak speed head_max_speed_rps (the vendor's slowest speed mode allows 2.0 rad/s), at least head_min_s per move",
+    "head_range": {
+      "lower": [
+        -1.0,
+        -0.2
+      ],
+      "upper": [
+        1.0,
+        0.95
+      ]
+    },
+    "head_max_speed_rps": 1.6,
+    "head_min_s": 0.8,
+    "pretask": {
+      "source": "the working posture; arms and head from the start posture other S1 setups use; the torso as the robot stands, endpoint 1.30 m, gripper 0.962 m up at rest (a lowered torso, endpoint 1.18 m, left the gripper 0.845 m up at rest and 2-4 cm over a 0.74 m table on the way to a target): the 5090 side bends the waist as far as a reach needs; head looks at the table; one move_joints_position call over duration_s; effectors in SDK units, 0 open .. 100 closed; tol: largest joint error accepted afterwards, rad (the head ends about 0.04 rad off; the camera pose comes from the measured head, so the error costs nothing)",
+      "torso": [
+        0.2858,
+        -0.5764,
+        0.2872,
+        0.0088
+      ],
+      "head": [
+        -0.0068,
+        0.8287
+      ],
+      "arm_left": [
+        0.3444,
+        -0.5813,
+        -1.0762,
+        1.5939,
+        -0.5804,
+        0.4685,
+        -0.3805
+      ],
+      "arm_right": [
+        -0.4592,
+        -0.632,
+        1.084,
+        1.5681,
+        0.6249,
+        0.5803,
+        0.3301
+      ],
+      "effector_left": [
+        0.0
+      ],
+      "effector_right": [
+        0.0
+      ],
+      "duration_s": 8.0,
+      "tol": 0.08
+    },
+    "max_speed_mps": 0.08,
+    "max_rot_speed_rps": 0.35,
+    "max_joint_speed_rps": 0.45,
+    "torso_lean": {
+      "source": "torso moves with the arm (sdk_arm.move_joints with torso): the S1's shoulders sit above the base's centre, so the arm reaches only so far ahead at the table while the base stops 0.36 m or more from its edge; the 5090 side bends the upper body forward at torso joint 3 (the waist): about 5 cm more reach per 0.1 rad, the legs not moving (arm model; 0.6 rad, 34 deg, reaches about 0.68 m from the base's centre; the controller allows the waist 2.3 rad). The 5090 side chooses by the platform and the target: the waist as far as needed, and only where that does not reach the legs bent too (max_legs_rad; 0.8 lowers the torso about 0.4 m). Bounds checked on the robot side (arm_kinematics.torso_target_problem): inside the controller's and the SDK model's limits (TORSO_LIMITS), only the legs (arm_kinematics.legs_bent) and the upper body moved (joint 2 against joint 1 and joint 4 within fixed_tol_rad, the pretask's own tol), the upper body (joints 1-3 summed) from upright to max_pitch_rad forward; torso joints at most max_speed_rps (the controller allows 1.5-2.0 rad/s) and at most max_tracking_rad behind the command (0.1 rad is about 7 cm at the hand). The waist lags the command by about 0.53 s x speed (the SDK filter): at 0.094 rad/s it fell 0.05 rad behind and locked all motion at a reach bending it 0.3 rad, so the limit is 0.09 rad and the speed 0.12 rad/s, about 0.064 rad behind at that speed, the arms' share of their limit",
+      "max_legs_rad": 0.8,
+      "fixed_tol_rad": 0.08,
+      "max_pitch_rad": 0.62,
+      "max_speed_rps": 0.12,
+      "speed_source": "at 0.25 rad/s, holding a cube, a joint move leaning the torso 0.20 rad locked the robot (torso joint 2 fell 0.05 rad behind the command at 42% of the move; smaller leans up to 0.036 rad); the lag grows with the speed, so the speed went down, not the limit up",
+      "max_tracking_rad": 0.09
+    },
+    "min_move_s": 1.5,
+    "max_move_s": 20,
+    "max_tracking_rad": 0.28,
+    "settle_s": 2.0,
+    "reach_tol_m": 0.01,
+    "reach_tol_rad": 0.05,
+    "gripper_s": 1.0,
+    "gripper_force_n": 30,
+    "base_source": "chassis moves (sdk_arm.move_base): slow limits; base_reach_tol_m 0.05 (at 0.25 m/s a base stopped 3.5 cm short, and 2.7 cm at 0.15 m/s, where 0.03 counted the whole move, a 64 deg turn with it, as not done); turn on the spot, then translate; a base command's backend timeout is computed from its length; max_base_step_m 3.0: a leg goes only as far as the camera, raised to see the way (35 deg down), shows the floor along it free (tilted down to the table it sees about 1.5 m ahead)",
+    "base_speed_mps": 0.25,
+    "base_rot_speed_rps": 0.4,
+    "max_base_step_m": 3.0,
+    "max_base_turn_rad": 1.6,
+    "base_tracking_m": 0.2,
+    "base_tracking_rad": 0.26,
+    "base_settle_s": 3.0,
+    "base_reach_tol_m": 0.05,
+    "head_look_source": "head joints for looking ahead (astribot_client --start-posture look; measured with the torso lowered): head pitch 0.79 gives a camera 57 deg below horizontal, 0.24 about 25 deg, which sees the table top from about 0.5 m out to beyond 2 m; on the way approach points the head at what it looks at, and lowers it with the working posture near the stance",
+    "head_look": [
+      -0.0068,
+      0.24
+    ],
+    "base_reach_tol_rad": 0.05
+  },
+  "ee_frame": {
+    "source": "derived from the SDK model (astribot_arm_left.yaml effector_to_tool_pose, astribot_whole_body_with_gripper.sdf, gripper meshes) and checked against live endpoint poses; gripper_points_in_ee: closed fingertips, open fingertip outer edges and far gripper-base corners, checked against gripper_min_z (table 0.742 m with the factory depth calibration, 0.72 m with the fitted one)",
+    "grasp_to_ee_rpy": [
+      -1.5707963,
+      0.0,
+      0.0
+    ],
+    "grasp_point_in_ee": [
+      0.006,
+      -0.0706,
+      0.0
+    ],
+    "gripper_points_in_ee": [
+      [
+        0.006,
+        -0.064,
+        0.014
+      ],
+      [
+        0.006,
+        -0.064,
+        -0.014
+      ],
+      [
+        0.08,
+        -0.05,
+        0.014
+      ],
+      [
+        0.08,
+        -0.05,
+        -0.014
+      ],
+      [
+        -0.068,
+        -0.05,
+        0.014
+      ],
+      [
+        -0.068,
+        -0.05,
+        -0.014
+      ],
+      [
+        0.049,
+        0.012,
+        0.031
+      ],
+      [
+        0.049,
+        0.012,
+        -0.031
+      ],
+      [
+        -0.037,
+        0.012,
+        0.031
+      ],
+      [
+        -0.037,
+        0.012,
+        -0.031
+      ]
+    ]
+  },
+  "depth_calibration": {
+    "source": "head camera factory calibration: intrinsics and rational distortion of the 640x576 depth mode and the depth-to-colour transform (depth camera tilted 6.4 deg), projected with the factory colour intrinsics and distortion; on a recorded sample the cube IoU matches the fit below (0.66/0.69 vs 0.70/0.64) and the table comes out at 0.742 m instead of 0.720 m, tilted 1.6 instead of 2.8 deg",
+    "factory_file": "calib/head_camera_factory.json",
+    "fit_20261024": {
+      "source": "nominal Femto Bolt NFOV-unbinned fx/fy and depth-to-colour offset, principal point fitted on a recorded head-camera sample (cube IoU 0.37 -> 0.69); valid for tabletop work about 1 m from the head camera; replace with the vendor parameters",
+      "K_depth": [
+        [
+          504.0,
+          0.0,
+          332.0
+        ],
+        [
+          0.0,
+          504.0,
+          282.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "color_T_depth": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.032
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.002
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.004
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  }
+}

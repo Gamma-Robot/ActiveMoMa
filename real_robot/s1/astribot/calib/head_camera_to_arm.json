@@ -1,0 +1,16 @@
+{
+  "what": "Hand-eye calibration of the head camera against the left arm's model: how far the head camera sees things off where the arm's model has them, as a level shift in the chassis frame (x forward, y left), metres. A grasp or a release is aimed where the camera sees the thing less this.",
+  "captured_date": "2026-11-16",
+  "offset_chassis_xy_m": [
+    -0.027,
+    0.0023
+  ],
+  "left_over_p90_m": 0.0089,
+  "left_over_median_m": 0.0037,
+  "left_over_worst_m": 0.0216,
+  "samples": 45,
+  "looks": 25,
+  "source": "Fitted on the head camera's views of the open gripper that runs keep at each grasp's pregrasp (37 views, 25 of them read by hand_look.seen_gripper, 45 samples each along one level direction): the level vector leaving the least sum of absolute differences from them.",
+  "checked": "By how far the hand was from the base, fitted alone: 0.50 to 0.58 m [-2.81, 0.18] cm (27 samples), 0.58 to 0.90 m [-2.48, 0.60] cm (15): a shift fixed in the chassis frame, not a turned camera nor a depth scale.",
+  "valid_for": "The working posture of the runs: head tilted 42 to 48 degrees down, not panned; the hand 0.40 to 0.67 m from the camera and 0.38 to 0.67 m forward of the chassis centre; left arm. Heights are not calibrated (the looks read level directions only)."
+}

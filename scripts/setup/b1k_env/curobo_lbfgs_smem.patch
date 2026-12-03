@@ -1,0 +1,15 @@
+diff --git a/src/curobo/curobolib/cpp/lbfgs_step_kernel.cu b/src/curobo/curobolib/cpp/lbfgs_step_kernel.cu
+index be14450..d25e023 100644
+--- a/src/curobo/curobolib/cpp/lbfgs_step_kernel.cu
++++ b/src/curobo/curobolib/cpp/lbfgs_step_kernel.cu
+@@ -820,7 +820,9 @@ lbfgs_cuda_fuse(torch::Tensor step_vec, torch::Tensor rho_buffer,
+   cudaStream_t stream = at::cuda::getCurrentCUDAStream();
+ 
+   const int smemsize = history_m * v_dim * sizeof(float);
+-  const int shared_buffer_smemsize = (((3 * v_dim)  + 1)  * history_m + 32) * sizeof(float);
++  // +1: the v1 kernels keep the reduction result right after data[32]. Without it the write is out of
++  // bounds whenever the size is a multiple of 128 bytes (e.g. v_dim 21, R1 Pro), which faults on Hopper.
++  const int shared_buffer_smemsize = (((3 * v_dim)  + 1)  * history_m + 32 + 1) * sizeof(float);
+   const int max_shared_increase = shared_buffer_smemsize;
+   const int max_shared_base = 48000;
+   const int max_shared_allowed = 65536; // Turing limit, others support 98304 

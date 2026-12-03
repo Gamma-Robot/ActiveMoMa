@@ -1,0 +1,58 @@
+[package]
+title = "ActiveMoMa OmniGibson Physics Only"
+description = "Headless Isaac/PhysX runtime for OmniGibson; camera images come from nvdiffrast, not RTX"
+version = "1.0.0"
+keywords = ["experience", "physics", "headless"]
+
+# No RTX, Hydra, Replicator, viewport or UI extension may load here: GPUs without RT cores
+# (A100/H100) cannot start them. Extension folders follow the pip-installed isaacsim layout.
+[dependencies]
+"isaacsim.simulation_app" = {}
+"isaacsim.core.api" = {}
+"isaacsim.core.utils" = {}
+"isaacsim.core.prims" = {}
+"isaacsim.core.simulation_manager" = {}
+"omni.kit.loop-isaac" = {}
+"omni.kit.commands" = {}
+"omni.kit.primitive.mesh" = {}
+"omni.physx" = {}
+"omni.physx.tensors" = {}
+"omni.physics.tensors" = {}
+"omni.timeline" = {}
+"omni.usd" = {}
+"omni.warp.core" = {}
+"usdrt.scenegraph" = {}
+
+[settings]
+app.content.emptyStageOnStart = false
+app.audio.enabled = false
+app.fastShutdown = true
+app.file.ignoreUnsavedOnExit = true
+app.player.useFixedTimeStepping = true
+app.runLoops.main.rateLimitEnabled = false
+app.useFabricSceneDelegate = false
+app.vulkan = true
+simulation.defaultMetersPerUnit = 1.0
+simulation.minFrameRate = 15
+
+[settings.app.python]
+interceptSysStdOutput = false
+logSysStdOutput = false
+
+[settings.app.settings]
+persistent = false
+fabricDefaultStageFrameHistoryCount = 1
+
+[settings.app.exts]
+folders = [
+    "${exe-path}/exts",
+    "${exe-path}/extscore",
+    "${exe-path}/../exts",
+    "${exe-path}/../extsDeprecated",
+    "${exe-path}/../extscache",
+    "${exe-path}/../extsPhysics",
+    "${exe-path}/../isaacsim/exts",
+    "${exe-path}/../isaacsim/extsDeprecated",
+    "${exe-path}/../isaacsim/extscache",
+    "${exe-path}/../isaacsim/extsPhysics",
+]

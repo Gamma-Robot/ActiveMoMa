@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments, editors and caches
+.venv/
+.venv-*/
+.cache/
+.vscode/
+.idea/
+.DS_Store
+
+# Build products and caches of the scripts
+.b1k_h100/
+.tmp/
+outputs/
+runs/
+logs/
+
+# Third-party sources (activemoma/third_party/README.md lists them)
+activemoma/third_party/*
+!activemoma/third_party/README.md
+
+# Written by the pipeline when it runs
+scripts/demos/runtime/
+scripts/*/configs/
+**/manifest.json
+**/results/
+scripts/distillation/plan_*.json
+
+# Vendor files placed locally for the real robot
+real_robot/s1/astribot/robot_model/*.urdf
+real_robot/s1/astribot/calib/head_camera_factory.json
+
+# Instructions for coding agents, kept locally
+AGENTS.md

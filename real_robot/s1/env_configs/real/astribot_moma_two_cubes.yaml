@@ -1,0 +1,41 @@
+# The two-cube task
+# (AstribotTwoCubesToolEnv's task line); otherwise astribot_moma_cube.yaml.
+# ActiveMoMa's student on the Astribot S1: the evaluation's tool-call loop
+# (env_configs/r1pro/vlna_edge_*_tool.yaml with history_images: 3) with the
+# S1's skills (activemoma/integrations/astribot/skills.py: the same eight tools and documentation) on its head camera and
+# left arm. The model runs on the 5090 (scripts/astribot_serve_5090.sh, --temperature 0
+# --max-tokens 2048 as in the evaluation), SAM3 and Contact-GraspNet on the Orin (astribot/orin_perception/run.sh,
+# tunnelled to 8114/8115), and the robot side is activemoma_robot/astribot_client.py on the Orin (--live moves the robot).
+env:
+  _target_: activemoma.envs.tasks.astribot.astribot_moma.AstribotTwoCubesToolEnv
+  cfg:
+    _target_: activemoma.envs.tasks.base.CodeExecEnvConfig
+    low_level: astribot_real_low_level
+    privileged: false
+    apis:
+      - AstribotSkillApi
+    multi_turn_prompt: |
+      Output of the last call:
+      ```
+      {console_stdout}
+      ```
+      Error:
+      ```
+      {console_stderr}
+      ```
+api_servers: []  # nothing is launched here: the perception servers run on the Orin
+record_video: true
+output_dir: ./outputs/astribot/moma_two_cubes
+use_visual_feedback: true
+chat_history: true  # feedback is a new user turn; the programs are already in the conversation
+# A real trial ends with done(), the call budget or the wall clock; success is judged by the operator.
+trial_timeout_s: 1800
+trial_attempts: 1
+trials: 1
+resume_idx: 1
+num_workers: 1
+reply_format: tool_call
+max_code_blocks: 50  # two objects: the simulator's budget for its tasks with several objects
+calls_left_note: true  # each tool output ends with the calls the budget still allows
+# Compromise context: the whole conversation's text, only its last three camera images.
+history_images: 3

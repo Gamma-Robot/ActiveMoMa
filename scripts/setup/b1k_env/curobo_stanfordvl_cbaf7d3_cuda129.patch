@@ -1,0 +1,140 @@
+diff --git a/setup.py b/setup.py
+index 393d489..7d03c42 100644
+--- a/setup.py
++++ b/setup.py
+@@ -18,6 +18,7 @@
+ # * https://setuptools.pypa.io/en/latest/setuptools.html#setup-cfg-only-projects
+ 
+ # Standard Library
++import os
+ import sys
+ 
+ # Third Party
+@@ -47,6 +48,19 @@ ext_modules = [
+             "src/curobo/curobolib/cpp/lbfgs_step_kernel.cu",
+         ],
+         extra_compile_args=extra_cuda_args,
++        library_dirs=[
++            os.path.join(os.environ["CUDA_HOME"], "lib64"),
++            os.path.join(os.environ["CUDA_HOME"], "lib"),
++        ],
++        runtime_library_dirs=[
++            os.path.join(os.environ["CUDA_HOME"], "lib64"),
++            os.path.join(os.environ["CUDA_HOME"], "lib"),
++        ],
++        extra_link_args=[
++            "-Wl,--enable-new-dtags",
++            f"-Wl,-rpath,{os.path.join(os.environ['CUDA_HOME'], 'lib64')}",
++            f"-Wl,-rpath,{os.path.join(os.environ['CUDA_HOME'], 'lib')}",
++        ],
+     ),
+     CUDAExtension(
+         "curobo.curobolib.kinematics_fused_cu",
+@@ -55,6 +69,19 @@ ext_modules = [
+             "src/curobo/curobolib/cpp/kinematics_fused_kernel.cu",
+         ],
+         extra_compile_args=extra_cuda_args,
++        library_dirs=[
++            os.path.join(os.environ["CUDA_HOME"], "lib64"),
++            os.path.join(os.environ["CUDA_HOME"], "lib"),
++        ],
++        runtime_library_dirs=[
++            os.path.join(os.environ["CUDA_HOME"], "lib64"),
++            os.path.join(os.environ["CUDA_HOME"], "lib"),
++        ],
++        extra_link_args=[
++            "-Wl,--enable-new-dtags",
++            f"-Wl,-rpath,{os.path.join(os.environ['CUDA_HOME'], 'lib64')}",
++            f"-Wl,-rpath,{os.path.join(os.environ['CUDA_HOME'], 'lib')}",
++        ],
+     ),
+     CUDAExtension(
+         "curobo.curobolib.line_search_cu",
+@@ -64,6 +91,19 @@ ext_modules = [
+             "src/curobo/curobolib/cpp/update_best_kernel.cu",
+         ],
+         extra_compile_args=extra_cuda_args,
++        library_dirs=[
++            os.path.join(os.environ["CUDA_HOME"], "lib64"),
++            os.path.join(os.environ["CUDA_HOME"], "lib"),
++        ],
++        runtime_library_dirs=[
++            os.path.join(os.environ["CUDA_HOME"], "lib64"),
++            os.path.join(os.environ["CUDA_HOME"], "lib"),
++        ],
++        extra_link_args=[
++            "-Wl,--enable-new-dtags",
++            f"-Wl,-rpath,{os.path.join(os.environ['CUDA_HOME'], 'lib64')}",
++            f"-Wl,-rpath,{os.path.join(os.environ['CUDA_HOME'], 'lib')}",
++        ],
+     ),
+     CUDAExtension(
+         "curobo.curobolib.tensor_step_cu",
+@@ -72,6 +112,19 @@ ext_modules = [
+             "src/curobo/curobolib/cpp/tensor_step_kernel.cu",
+         ],
+         extra_compile_args=extra_cuda_args,
++        library_dirs=[
++            os.path.join(os.environ["CUDA_HOME"], "lib64"),
++            os.path.join(os.environ["CUDA_HOME"], "lib"),
++        ],
++        runtime_library_dirs=[
++            os.path.join(os.environ["CUDA_HOME"], "lib64"),
++            os.path.join(os.environ["CUDA_HOME"], "lib"),
++        ],
++        extra_link_args=[
++            "-Wl,--enable-new-dtags",
++            f"-Wl,-rpath,{os.path.join(os.environ['CUDA_HOME'], 'lib64')}",
++            f"-Wl,-rpath,{os.path.join(os.environ['CUDA_HOME'], 'lib')}",
++        ],
+     ),
+     CUDAExtension(
+         "curobo.curobolib.geom_cu",
+@@ -82,6 +135,19 @@ ext_modules = [
+             "src/curobo/curobolib/cpp/self_collision_kernel.cu",
+         ],
+         extra_compile_args=extra_cuda_args,
++        library_dirs=[
++            os.path.join(os.environ["CUDA_HOME"], "lib64"),
++            os.path.join(os.environ["CUDA_HOME"], "lib"),
++        ],
++        runtime_library_dirs=[
++            os.path.join(os.environ["CUDA_HOME"], "lib64"),
++            os.path.join(os.environ["CUDA_HOME"], "lib"),
++        ],
++        extra_link_args=[
++            "-Wl,--enable-new-dtags",
++            f"-Wl,-rpath,{os.path.join(os.environ['CUDA_HOME'], 'lib64')}",
++            f"-Wl,-rpath,{os.path.join(os.environ['CUDA_HOME'], 'lib')}",
++        ],
+     ),
+ ]
+ 
+diff --git a/src/curobo/curobolib/cpp/helper_math.h b/src/curobo/curobolib/cpp/helper_math.h
+index f0140ae..9de7a44 100644
+--- a/src/curobo/curobolib/cpp/helper_math.h
++++ b/src/curobo/curobolib/cpp/helper_math.h
+@@ -1127,19 +1127,19 @@ inline __host__ __device__ uint4 max(uint4 a, uint4 b)
+ // - linear interpolation between a and b, based on value t in [0, 1] range
+ ////////////////////////////////////////////////////////////////////////////////
+ 
+-inline __device__ __host__ float lerp(float a, float b, float t)
++inline __device__ __host__ float curobo_lerp(float a, float b, float t)
+ {
+     return a + t*(b-a);
+ }
+-inline __device__ __host__ float2 lerp(float2 a, float2 b, float t)
++inline __device__ __host__ float2 curobo_lerp(float2 a, float2 b, float t)
+ {
+     return a + t*(b-a);
+ }
+-inline __device__ __host__ float3 lerp(float3 a, float3 b, float t)
++inline __device__ __host__ float3 curobo_lerp(float3 a, float3 b, float t)
+ {
+     return a + t*(b-a);
+ }
+-inline __device__ __host__ float4 lerp(float4 a, float4 b, float t)
++inline __device__ __host__ float4 curobo_lerp(float4 a, float4 b, float t)
+ {
+     return a + t*(b-a);
+ }

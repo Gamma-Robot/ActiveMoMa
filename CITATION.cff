@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use ActiveMoMa, please cite the paper listed below."
+title: "ActiveMoMa"
+type: software
+version: 0.1.0
+license: MIT
+url: "https://activemoma.github.io"
+repository-code: "https://github.com/Gamma-Robot/ActiveMoMa"
+authors:
+  - name: "ActiveMoMa Authors"
+keywords:
+  - mobile manipulation
+  - vision-language agents
+  - distillation
+  - embodied AI
+preferred-citation:
+  type: article
+  title: "ActiveMoMa: Distilling Verified Active Recovery for Efficient Agentic Mobile Manipulation"
+  authors:
+    - family-names: Qian
+      given-names: Lin
+    - family-names: Huang
+      given-names: Yuehao
+    - family-names: Li
+      given-names: Xinhai
+    - family-names: Zhang
+      given-names: Xiaotao
+    - family-names: Cui
+      given-names: Xuanrui
+    - family-names: Yin
+      given-names: Hujun
+    - family-names: Bai
+      given-names: Chenjia
+    - family-names: Li
+      given-names: Xuelong
+  journal: "arXiv preprint arXiv:2612.03729"
+  year: 2026
+  url: "https://arxiv.org/abs/2612.03729"
