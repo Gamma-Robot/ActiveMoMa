@@ -166,6 +166,6 @@ academic research only). The simulation renderer caches processed copies of the 
 
 ## 📬 Contact
 
-Questions, suggestions, and bug reports are welcome through [GitHub issues](https://github.com/Gamma-Robot/ActiveMoMa/issues) and [discussions](https://github.com/Gamma-Robot/ActiveMoMa/discussions).
+Questions, suggestions, and bug reports are welcome through [GitHub issues](https://github.com/Gamma-Robot/ActiveMoMa/issues).
 
 For research collaborations or other inquiries, contact Lin Qian at [lin.qian@manchester.ac.uk](mailto:lin.qian@manchester.ac.uk).
